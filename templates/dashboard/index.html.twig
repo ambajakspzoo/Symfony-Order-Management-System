@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Overview of your order management system</p>
+    </div>
+    <a href="{{ path('orders_new') }}" class="btn btn-primary">+ New Order</a>
+</div>
+
+<div class="grid-stats">
+    <div class="stat-card">
+        <div class="label">Total Orders</div>
+        <div class="value">{{ totalOrders }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Customers</div>
+        <div class="value">{{ totalCustomers }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Active Products</div>
+        <div class="value">{{ totalProducts }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Pending Orders</div>
+        <div class="value">{{ statusCounts.pending|default(0) }}</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">Orders by Status</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th class="text-right">Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for status in statuses %}
+                <tr>
+                    <td><span class="badge badge-{{ status.value }}">{{ status.label }}</span></td>
+                    <td class="text-right">{{ statusCounts[status.value]|default(0) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Low Stock Alert</div>
+        {% if lowStock is empty %}
+            <div class="card-body text-muted">All products are well stocked.</div>
+        {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th class="text-right">Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in lowStock %}
+                <tr>
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.name }}</td>
+                    <td class="text-right">{{ product.stockQuantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Orders</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th class="text-right">Total</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recentOrders %}
+            <tr>
+                <td><a href="{{ path('orders_show', {id: order.id}) }}" style="color: var(--accent);">{{ order.orderNumber }}</a></td>
+                <td>{{ order.customer.name }}</td>
+                <td><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></td>
+                <td class="text-right">${{ order.totalAmount }}</td>
+                <td class="text-muted">{{ order.createdAt|date('M j, Y H:i') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No orders yet. <a href="{{ path('orders_new') }}">Create one</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

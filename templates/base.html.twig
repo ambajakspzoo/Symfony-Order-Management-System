@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}OMS{% endblock %} | Order Management</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">📦</span>
+                <div>
+                    <strong>OMS</strong>
+                    <small>Order Management</small>
+                </div>
+            </div>
+            <nav>
+                <a href="{{ path('dashboard') }}" class="{{ app.request.attributes.get('_route') == 'dashboard' ? 'active' : '' }}">Dashboard</a>
+                <a href="{{ path('orders_index') }}" class="{{ app.request.attributes.get('_route') starts with 'orders_' ? 'active' : '' }}">Orders</a>
+                <a href="{{ path('customers_index') }}" class="{{ app.request.attributes.get('_route') starts with 'customers_' ? 'active' : '' }}">Customers</a>
+                <a href="{{ path('products_index') }}" class="{{ app.request.attributes.get('_route') starts with 'products_' ? 'active' : '' }}">Products</a>
+            </nav>
+            <div class="sidebar-footer">
+                <small>REST API at <code>/api</code></small>
+            </div>
+        </aside>
+        <main class="content">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

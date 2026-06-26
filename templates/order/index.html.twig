@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Orders{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1>Orders</h1>
+        <p>Manage and track all customer orders</p>
+    </div>
+    <a href="{{ path('orders_new') }}" class="btn btn-primary">+ New Order</a>
+</div>
+
+<div class="card">
+    <div class="card-body inline-form">
+        <span class="text-muted">Filter:</span>
+        <a href="{{ path('orders_index') }}" class="btn btn-sm {{ currentStatus is empty ? 'btn-primary' : 'btn-secondary' }}">All</a>
+        {% for status in statuses %}
+        <a href="{{ path('orders_index', {status: status.value}) }}" class="btn btn-sm {{ currentStatus == status.value ? 'btn-primary' : 'btn-secondary' }}">{{ status.label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th class="text-right">Items</th>
+                <th class="text-right">Total</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><a href="{{ path('orders_show', {id: order.id}) }}" style="color: var(--accent);">{{ order.orderNumber }}</a></td>
+                <td>{{ order.customer.name }}</td>
+                <td><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></td>
+                <td class="text-right">{{ order.items|length }}</td>
+                <td class="text-right">${{ order.totalAmount }}</td>
+                <td class="text-muted">{{ order.updatedAt|date('M j, Y H:i') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted">No orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

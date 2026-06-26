@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order {{ order.orderNumber }}{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1>{{ order.orderNumber }}</h1>
+        <p>{{ order.customer.name }} · <span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></p>
+    </div>
+    <a href="{{ path('orders_index') }}" class="btn btn-secondary">← Back to Orders</a>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">Line Items</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-right">Unit Price</th>
+                    <th class="text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td>{{ item.product.sku }}</td>
+                    <td>{{ item.product.name }}</td>
+                    <td class="text-right">{{ item.quantity }}</td>
+                    <td class="text-right">${{ item.unitPrice }}</td>
+                    <td class="text-right">${{ item.subtotal }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No items yet.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="text-right"><strong>Subtotal</strong></td>
+                    <td class="text-right">${{ order.subtotal }}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-right">Tax</td>
+                    <td class="text-right">${{ order.taxAmount }}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-right">Shipping</td>
+                    <td class="text-right">${{ order.shippingAmount }}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-right"><strong>Total</strong></td>
+                    <td class="text-right"><strong>${{ order.totalAmount }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div>
+        {% if order.editable %}
+        <div class="card">
+            <div class="card-header">Add Item</div>
+            <div class="card-body">
+                <form method="post" action="{{ path('orders_add_item', {id: order.id}) }}" class="form-grid">
+                    <div class="form-group">
+                        <label for="productId">Product</label>
+                        <select id="productId" name="productId" required>
+                            <option value="">Select product...</option>
+                            {% for product in products %}
+                            <option value="{{ product.id }}">{{ product.name }} ({{ product.sku }}) — ${{ product.price }} · stock: {{ product.stockQuantity }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" value="1" min="1" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Submit Order</div>
+            <div class="card-body">
+                <p class="text-muted">Submit the order when all items are added. Status will change to Pending.</p>
+                <form method="post" action="{{ path('orders_submit', {id: order.id}) }}">
+                    <button type="submit" class="btn btn-primary" {% if order.items is empty %}disabled{% endif %}>Submit Order</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if statuses is not empty %}
+        <div class="card">
+            <div class="card-header">Update Status</div>
+            <div class="card-body">
+                <form method="post" action="{{ path('orders_update_status', {id: order.id}) }}" class="inline-form">
+                    {% for status in statuses %}
+                    <button type="submit" name="status" value="{{ status.value }}" class="btn btn-sm btn-secondary">{{ status.label }}</button>
+                    {% endfor %}
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if order.notes %}
+        <div class="card">
+            <div class="card-header">Notes</div>
+            <div class="card-body">{{ order.notes }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

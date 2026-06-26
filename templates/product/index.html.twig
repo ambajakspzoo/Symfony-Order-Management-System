@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1>Products</h1>
+        <p>Product catalog and inventory</p>
+    </div>
+    <a href="{{ path('products_new') }}" class="btn btn-primary">+ New Product</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td><code>{{ product.sku }}</code></td>
+                <td>{{ product.name }}</td>
+                <td class="text-right">${{ product.price }}</td>
+                <td class="text-right">{{ product.stockQuantity }}</td>
+                <td>
+                    {% if product.active %}
+                        <span class="badge badge-delivered">Active</span>
+                    {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No products yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
